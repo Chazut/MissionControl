@@ -30,6 +30,20 @@ Slot limits and repeatable task counting apply on the next quest refresh. Restar
 
 ## Build from source
 
+### SPT 5.0
+
+Launch SPT 5 once to generate the IL2CPP references. Build both projects against the same installation. The server filters the streamed quest list in place, keeping story and hidden tasks intact. The client handles the uplink icon and refreshes the trader offers after a reroll.
+
+```powershell
+$game = 'D:\Games\SPT5'
+dotnet build csharp/MissionControl -c Release -p:SPTVersion=5.0 "-p:GameRoot=$game"
+dotnet build csharp/MissionControl.Client -c Release -p:SPTVersion=5.0 "-p:GameRoot=$game"
+```
+
+Copy `bin/5.0/Release/net10.0/MissionControl.dll` from the server project to `SPT_Runtime/user/mods/MissionControl`. Copy `bin/5.0/Release/MissionControl.Client.dll` from the client project to `BepInEx/plugins`. Keep your `config/config.jsonc` and let the server create fresh slot selections for each new profile.
+
+### SPT 4.1
+
 Use the .NET 10 SDK and an SPT 4.1.x installation. From the repository root, point the server build at the `SPT_Runtime` folder and the client build at the game folder. Adjust the paths for your installation.
 
 ```powershell

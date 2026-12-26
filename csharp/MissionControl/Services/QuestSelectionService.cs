@@ -38,11 +38,11 @@ public sealed class QuestSelectionService(
     /// applied to the quests the server would hand the client right now. Mutates the state's
     /// selections; the caller saves it.
     /// </summary>
-    public Selection Run(MongoId sessionId, ProfileState state)
+    public Selection Run(MongoId sessionId, ProfileState state, List<Quest>? currentQuests = null)
     {
         var config = configService.Config;
         var selection = new Selection();
-        var clientQuests = questHelper.GetClientQuests(sessionId);
+        var clientQuests = currentQuests ?? questHelper.GetClientQuests(sessionId);
         var unlockedTraders = QuestFilterRules.GetUnlockedTraderIds(profileHelper, sessionId, out var prestige);
 
         var repeatables = QuestFilterRules.GetRepeatableIds(profileHelper.GetPmcProfile(sessionId),

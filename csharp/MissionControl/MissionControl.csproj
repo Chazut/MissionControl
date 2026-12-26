@@ -9,10 +9,6 @@
     <RootNamespace>MissionControl</RootNamespace>
   </PropertyGroup>
 
-  <PropertyGroup>
-    <SPT_DIR>C:\Games\SPT-4.1\SPT_Runtime</SPT_DIR>
-  </PropertyGroup>
-
   <!-- Copy config folder into Release output -->
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
     <None Include="..\..\config\**\*.*">
@@ -22,9 +18,12 @@
     </None>
   </ItemGroup>
 
-  <!-- SPT 4.1 server references -->
+  <!-- SPT server references -->
   <ItemGroup Condition="'$(SPT_DIR)' != ''">
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Condition="'$(SPTVersion)' == '5.0'" Include="SPTarkov.Reflection" HintPath="$(SPT_DIR)\SPTarkov.Reflection.dll" Private="false" />
+    <Compile Remove="Services\QuestListRouter.cs" Condition="'$(SPTVersion)' == '5.0'" />
+    <Compile Remove="Services\QuestListRouter.Spt5.cs" Condition="'$(SPTVersion)' != '5.0'" />
     <Reference Include="SPTarkov.Server.Web" HintPath="$(SPT_DIR)\SPTarkov.Server.Web.dll" Private="false" />
     <EmbeddedResource Include="../../branding/mission-control.svg" LogicalName="MissionControl.Emblem.svg" />
     <EmbeddedResource Include="../../config/config.jsonc" LogicalName="MissionControl.DefaultConfig.jsonc" />
@@ -60,12 +59,12 @@
     <ModDeployDir>$(SPT_DIR)\user\mods\MissionControl</ModDeployDir>
   </PropertyGroup>
 
-  <Target Name="DeployMod" AfterTargets="Build" Condition="Exists('$(ModDeployDir)')">
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(DeployMod)' != 'false' and ('$(SPTVersion)' == '4.1' or '$(DeployMod)' == 'true') and Exists('$(ModDeployDir)')">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDeployDir)" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="[MissionControl] Deployed DLL to $(ModDeployDir)" />
   </Target>
 
-  <Target Name="DeployModAssets" AfterTargets="Build" Condition="Exists('$(ModDeployDir)')">
+  <Target Name="DeployModAssets" AfterTargets="Build" Condition="'$(DeployMod)' != 'false' and ('$(SPTVersion)' == '4.1' or '$(DeployMod)' == 'true') and Exists('$(ModDeployDir)')">
     <ItemGroup>
       <ConfigFiles Include="..\..\config\**\*.*" />
     </ItemGroup>

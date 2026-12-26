@@ -2,6 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+#if SPT5
+using System.Reflection;
+using SPTushonka.Reflection.Il2Cpp;
+using SPTushonka.Reflection.Patching;
+using SpriteTask = Il2CppSystem.Threading.Tasks.Task<UnityEngine.Sprite>;
+#else
+using SpriteTask = System.Threading.Tasks.Task<UnityEngine.Sprite>;
+#endif
 using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
 using HarmonyLib;
@@ -48,9 +56,24 @@ internal static class UplinkIcon
         return sprite;
     }
 
+#if SPT5
+    internal static void InstallPatches()
+    {
+        new MissionControlItemViewPatch().Enable();
+        new MissionControlSpritePatch().Enable();
+    }
+
+    private sealed class MissionControlItemViewPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod() =>
+            AccessTools.DeclaredMethod(typeof(ItemViewFactory), nameof(ItemViewFactory.LoadItemIcon));
+
+        [PatchPrefix]
+#else
     [HarmonyPatch(typeof(ItemViewFactory), nameof(ItemViewFactory.LoadItemIcon))]
     private static class ItemViewPatch
     {
+#endif
         private static bool Prefix(Item item, int scaleFactor, ref ItemIcon __result)
         {
             if (item?.TemplateId.ToString() != TemplateId || iconTexture == null) return true;
@@ -59,13 +82,26 @@ internal static class UplinkIcon
         }
     }
 
+#if SPT5
+    private sealed class MissionControlSpritePatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod() =>
+            AccessTools.DeclaredMethod(typeof(ItemViewFactory), nameof(ItemViewFactory.GetItemSpriteAsync));
+
+        [PatchPrefix]
+#else
     [HarmonyPatch(typeof(ItemViewFactory), nameof(ItemViewFactory.GetItemSpriteAsync))]
     private static class SpritePatch
     {
-        private static bool Prefix(Item item, int scaleFactor, ref Task<Sprite> __result)
+#endif
+        private static bool Prefix(Item item, int scaleFactor, ref SpriteTask __result)
         {
             if (item?.TemplateId.ToString() != TemplateId || iconTexture == null) return true;
+#if SPT5
+            __result = Task.FromResult(GetSprite(scaleFactor)).ToIl2Cpp();
+#else
             __result = Task.FromResult(GetSprite(scaleFactor));
+#endif
             return false;
         }
     }

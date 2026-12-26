@@ -27,6 +27,10 @@ public static class QuestFilterRules
         quest["isStoryQuest"]?.GetValueKind() == JsonValueKind.True ||
         quest["notDisplayedQuest"]?.GetValueKind() == JsonValueKind.True;
 
+#if SPT5
+    public static bool IsStoryOrHidden(Quest quest) =>
+        quest.IsStoryQuest == true || quest.NotDisplayedQuest == true;
+#else
     // SPT 4.1.6 keeps these fields in JsonExtensionData. Earlier versions can omit the bag.
     private static readonly Func<Quest, Dictionary<string, object?>?>? ReadExtras =
         typeof(Quest).GetProperty("ExtensionData")?.GetMethod?.CreateDelegate<Func<Quest, Dictionary<string, object?>?>>();
@@ -39,6 +43,7 @@ public static class QuestFilterRules
 
     private static bool HasTrueFlag(Dictionary<string, object?> extras, string key) =>
         extras.TryGetValue(key, out var flag) && flag is true or JsonElement { ValueKind: JsonValueKind.True };
+#endif
 
     /// <summary>
     /// Quests that are broken and should never be selected.
