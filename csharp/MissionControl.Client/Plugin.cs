@@ -75,9 +75,15 @@ internal static class RerollPurchasePatch
 
     private static void OnPurchase(Item item, QuestController questController)
     {
-        if (item?.TemplateId.ToString() != UplinkIcon.TemplateId ||
-            questController is not QuestControllerClientBackend controller)
+        if (item?.TemplateId.ToString() != UplinkIcon.TemplateId)
             return;
+#if SPT5
+        // A cached IL2CPP wrapper can expose only the field's declared base type.
+        var controller = questController?.TryCast<QuestControllerClientBackend>();
+#else
+        var controller = questController as QuestControllerClientBackend;
+#endif
+        if (controller == null) return;
 
         _ = RefreshAsync(controller, ++latestPurchase);
     }
@@ -130,7 +136,11 @@ internal static class RerollPurchasePatch
 #endif
             if (offeredIds.Contains(quest.Id)) continue;
             if (quest.QuestStatus != EQuestStatus.AvailableForStart || quest.Template == null ||
+#if SPT5
+                quest.Template.TryCast<RepeatableQuestTemplate>() != null ||
+#else
                 quest.Template is RepeatableQuestTemplate ||
+#endif
                 !global.Contains(quest.Template))
                 continue;
 
