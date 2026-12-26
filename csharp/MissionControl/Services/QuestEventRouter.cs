@@ -11,7 +11,7 @@ using SPTarkov.Server.Core.Utils;
 namespace MissionControl.Services;
 
 /// <summary>
-/// Intercepts quest completion events via /client/game/profile/items/moving.
+/// Filters quest unlocks delivered by /client/game/profile/items/moving.
 /// Three responsibilities:
 /// 1. Remove completed quests from SelectedQuestIds (free the slot)
 /// 2. Re-run the slot selection immediately so freed slots are refilled without
@@ -36,6 +36,11 @@ public sealed class QuestEventRouter(
 {
     private const int AvailableForStart = 1;
 
+    private static bool IsOffer(JsonNode? quest) =>
+        quest is JsonObject template &&
+        (template["sptStatus"] ?? template["status"] ?? template["Status"])?.GetValue<int>() == AvailableForStart &&
+        !QuestFilterRules.IsStoryOrHidden(template);
+
     private static ValueTask<string> ProcessQuestEvents(
         MongoId sessionId,
         string? output,
@@ -48,25 +53,39 @@ public sealed class QuestEventRouter(
         if (string.IsNullOrEmpty(output) || requestData?.Data == null)
             return ValueTask.FromResult(output ?? string.Empty);
 
-        // Check if this request contains a quest completion
-        // 4.1: Data entries are raw JsonElements; match on the Action name and read qid directly
+        // SPT 5 can send ordinary offers directly when a conversation changes a profile variable.
+        var mayUnlockOffers = false;
         var completedQuestIds = new List<string>();
         foreach (var action in requestData.Data)
         {
             if (action.ValueKind != JsonValueKind.Object) continue;
-            if (!action.TryGetProperty("Action", out var actionProp) ||
-                !string.Equals(actionProp.GetString(), ItemEventActions.QUEST_COMPLETE, StringComparison.Ordinal))
-                continue;
+            if (!action.TryGetProperty("Action", out var actionProp) || actionProp.ValueKind != JsonValueKind.String) continue;
+#if SPT5
+            if (actionProp.GetString() is ItemEventActions.SAVE_DIALOGUE_STATE or ItemEventActions.QUEST_ACCEPT)
+                mayUnlockOffers = true;
+#endif
+            if (actionProp.GetString() != ItemEventActions.QUEST_COMPLETE) continue;
 
             if (action.TryGetProperty("qid", out var qidProp) && qidProp.GetString() is { } qid)
                 completedQuestIds.Add(qid);
         }
 
-        if (completedQuestIds.Count == 0)
+        if (completedQuestIds.Count == 0 && !mayUnlockOffers)
             return ValueTask.FromResult(output ?? string.Empty);
 
         try
         {
+            var node = JsonNode.Parse(output);
+            var profileChanges = node?["data"]?["profileChanges"]?.AsObject()
+                ?? node?["profileChanges"]?.AsObject();
+            if (node == null || profileChanges == null)
+                return ValueTask.FromResult(output);
+
+            // Most dialogue steps only update story state. Avoid another quest scan for those.
+            if (completedQuestIds.Count == 0 &&
+                !profileChanges.Any(p => p.Value?["quests"] is JsonArray quests && quests.Any(IsOffer)))
+                return ValueTask.FromResult(output);
+
             var sessionIdStr = sessionId.ToString();
             var state = storage.Load(sessionIdStr);
             var debug = configService.Config.debug;
@@ -90,15 +109,6 @@ public sealed class QuestEventRouter(
             foreach (var qid in completedQuestIds)
                 allowedQuestIds.Add(qid);
 
-            var node = JsonNode.Parse(output);
-            if (node == null)
-                return ValueTask.FromResult(output ?? string.Empty);
-
-            var profileChanges = node["data"]?["profileChanges"]?.AsObject()
-                ?? node["profileChanges"]?.AsObject();
-            if (profileChanges == null)
-                return ValueTask.FromResult(output ?? string.Empty);
-
             // Filter the response: remove newly unlocked quests that aren't allowed
             int removed = 0;
             foreach (var profileProp in profileChanges)
@@ -115,33 +125,23 @@ public sealed class QuestEventRouter(
                           ?? quest?["qid"]?.GetValue<string>();
                     if (id == null) continue;
 
-                    // Get quest status (try sptStatus, status, Status)
-                    int status = -1;
-                    if (quest?["sptStatus"] is JsonNode sptSt)
-                        status = sptSt.GetValue<int>();
-                    else if (quest?["status"] is JsonNode st)
-                        status = st.GetValue<int>();
-                    else if (quest?["Status"] is JsonNode stCap)
-                        status = stCap.GetValue<int>();
-
-                    if (status == AvailableForStart && !allowedQuestIds.Contains(id) &&
-                        !(quest is JsonObject template && QuestFilterRules.IsStoryOrHidden(template)))
+                    if (!allowedQuestIds.Contains(id) && IsOffer(quest))
                     {
                         questsNode.RemoveAt(i);
                         removed++;
                         if (debug)
-                            logger.Info($"[MissionControl] Filtered sequel quest {id[..8]}... from completion response");
+                            logger.Info($"[MissionControl] Filtered offer {id} from the event response");
                     }
                 }
             }
 
-            // Inject fresh picks that aren't already in the response, so the new quests appear in
-            // the Tasks screen without a reboot.
-            var injected = selection.InjectSelected(profileChanges, state, picks);
+            // Only completion frees slots. Keep other events incremental so the client never
+            // receives the same offers again just for talking to another trader.
+            var injected = completedQuestIds.Count > 0 ? selection.InjectSelected(profileChanges, state, picks) : 0;
 
             if (removed > 0 || injected > 0)
             {
-                logger.Info($"[MissionControl] Quest completion: {removed} sequel(s) hidden, {injected} fresh pick(s) shown");
+                logger.Info($"[MissionControl] Quest update: {removed} offer(s) hidden, {injected} fresh pick(s) shown");
                 return ValueTask.FromResult(node.ToJsonString(new JsonSerializerOptions { WriteIndented = false }));
             }
         }
