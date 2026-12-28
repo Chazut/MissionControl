@@ -17,7 +17,7 @@
 
   // Trader names or IDs selling the uplink at LL1.
   // Use [] to disable sales. Fence's rotating stock and in-raid services have no fixed shop.
-  "reroll_traders": ["Prapor"],
+  "reroll_traders": ["Therapist"],
 
   // Trader names whose quests bypass the slot filter entirely (always visible).
   // Case-insensitive. Works with both vanilla and modded traders.

@@ -29,7 +29,7 @@ public sealed record ModConfig
 
     public bool count_repeatable_tasks { get; set; } = false;
 
-    public List<string> reroll_traders { get; set; } = ["Prapor"];
+    public List<string> reroll_traders { get; set; } = ["Therapist"];
 
     /// <summary>
     /// Trader IDs whose quests bypass the slot filter entirely (always visible).

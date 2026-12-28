@@ -36,9 +36,12 @@ using var reader = new StreamReader(server.GetManifestResourceStream("MissionCon
 var settings = ConfigDocument.Parse(reader.ReadToEnd()).Settings;
 Check(settings.SlotsFor(0) == 3 && settings.SlotsFor(1) == 4 && settings.SlotsFor(6) == 9, "Prestige slots");
 Check(!settings.debug && !settings.debug_refresh && !settings.count_repeatable_tasks, "Production defaults");
-Check(settings.reroll_traders.SequenceEqual(["Prapor"]) && settings.reroll_cost == 50000, "Default uplink");
-var custom = ConfigDocument.Parse("""{ "reroll_traders": ["Therapist"], "max_slots": 2 }""").Settings;
-Check(custom.reroll_traders.Single() == "Therapist" && custom.SlotsFor(6) == 2, "Existing custom config");
+Check(settings.reroll_traders.SequenceEqual(["Therapist"]) && settings.reroll_cost == 50000, "Default uplink");
+Check(ConfigDocument.Parse("{}").Settings.reroll_traders.SequenceEqual(["Therapist"]), "Legacy config without vendors");
+Check(ConfigDocument.Parse("""{ "reroll_traders": null }""").Settings.reroll_traders.SequenceEqual(["Therapist"]), "Null vendor list");
+Check(ConfigDocument.Parse("""{ "reroll_traders": [] }""").Settings.reroll_traders.Count == 0, "Disabled sales stay disabled");
+var custom = ConfigDocument.Parse("""{ "reroll_traders": ["Prapor"], "max_slots": 2 }""").Settings;
+Check(custom.reroll_traders.Single() == "Prapor" && custom.SlotsFor(6) == 2, "Existing custom config");
 
 var manager = new SlotManager();
 var state = new ProfileState();

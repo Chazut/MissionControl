@@ -22,7 +22,7 @@ With 3 slots and 1 quest in progress, you can see up to 2 new offers. Finish a q
 
 ## Reroll your offers
 
-Buy the **Mission Reroll - Uplink** from **Prapor at loyalty level 1** for **50,000 ₽**. The purchase refreshes the open Tasks tab immediately. If all 3 slots are tied up in quests you'd like to save for later, you keep all 3 and can get up to 3 fresh offers.
+By default, **Therapist** sells the **Mission Reroll - Uplink** at **loyalty level 1** for **50,000 ₽**. The purchase refreshes the open Tasks tab immediately. If all 3 slots are tied up in quests you'd like to save for later, you keep all 3 and can get up to 3 fresh offers.
 
 ## Web settings
 

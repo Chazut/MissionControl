@@ -8,7 +8,7 @@ MissionControl now supports SPT 5.0 alongside 4.1. Both builds share the same qu
 - **Story progression stays separate.** MissionControl filters the list the server already prepared and leaves story chapters and hidden tasks alone.
 - **Rerolls work from the Tasks screen.** Buy the Mission Reroll - Uplink to refresh your offers. You keep the quests you've already accepted.
 
-The default limit is still three on both versions. You can adjust it, set prestige bonuses and change who sells the uplink in the SPT server web UI under **MissionControl**.
+On both versions, **Therapist** sells the uplink at **loyalty level 1** for **50,000 ₽** by default. Existing vendor choices are preserved. You can change the vendor, price, three-slot limit and prestige bonuses in the SPT server web UI under **MissionControl**.
 
 ## Installing or upgrading
 

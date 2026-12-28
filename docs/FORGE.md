@@ -10,7 +10,7 @@
 
 ### Rerolls
 
-Buy the **Mission Reroll - Uplink** from **Prapor at loyalty level 1** for **50,000 ₽**. Your trader's Tasks tab refreshes as soon as you buy it.
+By default, **Therapist** sells the **Mission Reroll - Uplink** at **loyalty level 1** for **50,000 ₽**. Your trader's Tasks tab refreshes as soon as you buy it.
 
 Say you've accepted three quests and want to run a different map tonight. A reroll keeps all three active, frees their slots and gives you up to three fresh offers from your unlocked quests.
 
