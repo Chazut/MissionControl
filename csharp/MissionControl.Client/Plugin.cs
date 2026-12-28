@@ -20,7 +20,7 @@ using HarmonyLib;
 
 namespace MissionControl.Client;
 
-[BepInPlugin("com.chazut.missioncontrol.client", "MissionControl Client", "2.0.0")]
+[BepInPlugin(Plugin.PluginGuid, "MissionControl Client", "2.0.0")]
 #if SPT5
 [BepInDependency("com.sptushonka.core")]
 public sealed class Plugin : BasePlugin
@@ -28,6 +28,7 @@ public sealed class Plugin : BasePlugin
 public sealed class Plugin : BaseUnityPlugin
 #endif
 {
+    internal const string PluginGuid = "com.chazut.missioncontrol";
     internal static ManualLogSource ClientLog;
 
 #if SPT5
@@ -46,7 +47,7 @@ public sealed class Plugin : BaseUnityPlugin
         UplinkIcon.InstallPatches();
         ModulePatch.Summarise("MissionControl Client");
 #else
-        new Harmony("com.chazut.missioncontrol.client").PatchAll();
+        new Harmony(PluginGuid).PatchAll();
 #endif
     }
 }

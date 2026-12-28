@@ -28,6 +28,8 @@ using var client = ModuleDefinition.ReadModule(args.Single());
 var plugin = client.GetType("MissionControl.Client.Plugin");
 Check(plugin.BaseType.FullName == loader, "BepInEx runtime");
 var attribute = plugin.CustomAttributes.Single(a => a.AttributeType.Name == "BepInPlugin");
+Check(metadata.ModGuid == "com.chazut.missioncontrol", "Server GUID matches the Forge listing");
+Check((string)attribute.ConstructorArguments[0].Value == metadata.ModGuid, "Client GUID matches the server GUID");
 Check((string)attribute.ConstructorArguments[2].Value == release &&
       client.Assembly.Name.Version.ToString(3) == release, "Client release metadata");
 Check(client.Resources.Any(r => r.Name == "MissionControl.Uplink.png"), "Reroll item icon");
