@@ -16,7 +16,7 @@ Say you've accepted three quests and want to run a different map tonight. A rero
 
 ### Installation & settings
 
-**SPT 4.1.x · Works with existing profiles.** Extract both folders from the ZIP into your SPT game folder, next to `EscapeFromTarkov.exe`, then start the server and game.
+**SPT 4.1.x and SPT 5.0.x · Works with existing profiles.** Choose the ZIP for your SPT version. Close the game and server, then extract both folders next to `EscapeFromTarkov.exe`. When updating, keep your settings and saved selections.
 
 Open **MissionControl** in the **SPT server web UI** to customize your quest list and rerolls.
 

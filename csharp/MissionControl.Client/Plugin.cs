@@ -20,7 +20,7 @@ using HarmonyLib;
 
 namespace MissionControl.Client;
 
-[BepInPlugin("com.chazut.missioncontrol.client", "MissionControl Client", "1.2.0")]
+[BepInPlugin("com.chazut.missioncontrol.client", "MissionControl Client", "2.0.0")]
 #if SPT5
 [BepInDependency("com.sptushonka.core")]
 public sealed class Plugin : BasePlugin
